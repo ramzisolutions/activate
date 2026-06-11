@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Symptom Classifier — Ativação de Licença</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal: #01696f; --teal-dark: #014f54; --teal-light: #e6f4f4;
+    --teal-mid: #c2e6e7; --gold: #c8972a; --text: #1a1a1a;
+    --muted: #6b7280; --border: #d1d5db; --bg: #f8fafa; --white: #ffffff;
+    --error: #dc2626;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 24px 16px; color: var(--text); }
+  .header { text-align: center; margin-bottom: 32px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .logo-icon { width: 44px; height: 44px; background: var(--teal); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .logo-name { font-size: 17px; font-weight: 700; color: var(--teal-dark); }
+  .logo-sub { font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.06em; }
+  .header h1 { font-size: 26px; font-weight: 700; color: var(--teal-dark);
+    letter-spacing: -0.03em; margin-bottom: 6px; }
+  .header p { font-size: 14px; color: var(--muted); }
+  .card { background: var(--white); border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(1,105,111,0.10); padding: 36px 32px;
+    width: 100%; max-width: 480px; }
+  .plan-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+  .plan-option { position: relative; cursor: pointer; }
+  .plan-option input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .plan-card { border: 2px solid var(--border); border-radius: 14px; padding: 16px 14px;
+    transition: border-color 0.15s, background 0.15s; user-select: none; }
+  .plan-option input:checked + .plan-card { border-color: var(--teal);
+    background: var(--teal-light); box-shadow: 0 0 0 3px rgba(1,105,111,0.12); }
+  .plan-badge { display: inline-block; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; background: var(--gold); color: white;
+    border-radius: 4px; padding: 2px 6px; margin-bottom: 8px; }
+  .plan-badge.renewal { background: var(--teal); }
+  .plan-name { font-size: 13px; font-weight: 600; color: var(--teal-dark); margin-bottom: 4px; }
+  .plan-price { font-size: 22px; font-weight: 700; color: var(--teal-dark); }
+  .plan-price span { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .plan-desc { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600;
+    color: var(--text); margin-bottom: 6px; }
+  .field label .req { color: var(--error); margin-left: 2px; }
+  .field input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px; font-family: 'Inter', sans-serif;
+    color: var(--text); background: var(--white); transition: border-color 0.15s; outline: none; }
+  .field input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(1,105,111,0.10); }
+  .field input.error { border-color: var(--error); }
+  .field-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .field-error { font-size: 11px; color: var(--error); margin-top: 5px; display: none; }
+  .field-error.visible { display: block; }
+  .divider { border: none; border-top: 1px solid #f0f0f0; margin: 24px 0; }
+  .summary { background: var(--teal-light); border: 1px solid var(--teal-mid);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
+  .summary-row { display: flex; justify-content: space-between; font-size: 13px;
+    color: var(--teal-dark); margin-bottom: 6px; }
+  .summary-row:last-child { margin-bottom: 0; }
+  .summary-row .label { color: var(--muted); }
+  .summary-row .val { font-weight: 600; }
+  .summary-row.total .label { font-weight: 700; color: var(--teal-dark); font-size: 14px; }
+  .summary-row.total .val { font-size: 18px; font-weight: 700; }
+  .btn { width: 100%; padding: 14px; background: var(--teal); color: white; border: none;
+    border-radius: 12px; font-size: 15px; font-weight: 700; font-family: 'Inter', sans-serif;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    gap: 8px; transition: background 0.15s; }
+  .btn:hover { background: var(--teal-dark); }
+  .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white; border-radius: 50%;
+    animation: spin 0.7s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .secure-note { text-align: center; font-size: 11px; color: var(--muted);
+    margin-top: 12px; }
+  .success-screen { display: none; text-align: center; padding: 16px 0; }
+  .success-icon { width: 64px; height: 64px; background: #d1fae5; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 20px; }
+  .success-screen h2 { font-size: 22px; font-weight: 700; color: var(--teal-dark); margin-bottom: 10px; }
+  .success-screen p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 6px; }
+  .countdown { font-size: 13px; color: var(--teal); font-weight: 600; margin-top: 16px; }
+  .error-banner { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px;
+    padding: 12px 14px; font-size: 13px; color: var(--error); margin-bottom: 16px; display: none; }
+  .error-banner.visible { display: block; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">💊</div>
+    <div>
+      <div class="logo-name">Ramzi Soluções</div>
+      <div class="logo-sub">Symptom Classifier</div>
+    </div>
+  </div>
+  <h1>Ativar Licença</h1>
+  <p>Preencha os seus dados e será redirecionado para o pagamento.</p>
+</div>
+<div class="card">
+  <div id="formView">
+    <div class="section-label">1. Escolha o seu plano</div>
+    <div class="plan-group">
+      <label class="plan-option">
+        <input type="radio" name="plan" value="setup" checked onchange="updateSummary()"/>
+        <div class="plan-card">
+          <div class="plan-badge">Novo cliente</div>
+          <div class="plan-name">Setup + 1º Mês</div>
+          <div class="plan-price">€29<span>,99</span></div>
+          <div class="plan-desc">1.º mês grátis incluído</div>
+        </div>
+      </label>
+      <label class="plan-option">
+        <input type="radio" name="plan" value="monthly" onchange="updateSummary()"/>
+        <div class="plan-card">
+          <div class="plan-badge renewal">Renovação</div>
+          <div class="plan-name">Mensal</div>
+          <div class="plan-price">€12<span>,99</span></div>
+          <div class="plan-desc">30 dias de acesso</div>
+        </div>
+      </label>
+    </div>
+    <hr class="divider"/>
+    <div class="section-label" style="margin-bottom:16px;">2. Os seus dados</div>
+    <div class="error-banner" id="errorBanner"></div>
+    <div class="field">
+      <label>Nome completo <span class="req">*</span></label>
+      <input type="text" id="clientName" placeholder="Ex: João Silva" autocomplete="name"/>
+      <div class="field-error" id="nameError">Por favor, introduza o seu nome.</div>
+    </div>
+    <div class="field">
+      <label>Email <span class="req">*</span></label>
+      <input type="email" id="clientEmail" placeholder="joao@email.com" autocomplete="email"/>
+      <div class="field-error" id="emailError">Por favor, introduza um email válido.</div>
+    </div>
+    <div class="field">
+      <label>WhatsApp <span class="req">*</span></label>
+      <input type="tel" id="clientPhone" placeholder="+351 912 345 678" autocomplete="tel"/>
+      <div class="field-hint">Com indicativo de país (+351 para Portugal)</div>
+      <div class="field-error" id="phoneError">Por favor, introduza o número de WhatsApp.</div>
+    </div>
+    <hr class="divider"/>
+    <div class="section-label" style="margin-bottom:14px;">3. Resumo</div>
+    <div class="summary">
+      <div class="summary-row">
+        <span class="label">Plano</span>
+        <span class="val" id="summaryPlan">Setup + 1º Mês Grátis</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">Duração</span>
+        <span class="val">30 dias</span>
+      </div>
+      <div class="summary-row total">
+        <span class="label">Total</span>
+        <span class="val" id="summaryTotal">€29,99</span>
+      </div>
+    </div>
+    <button class="btn" id="submitBtn" onclick="handleSubmit()">
+      <div class="btn-spinner" id="spinner"></div>
+      <span id="btnText">Continuar para Pagamento →</span>
+    </button>
+    <div class="secure-note">🔒 Os seus dados são protegidos e usados apenas para ativar a sua licença.</div>
+  </div>
+  <div class="success-screen" id="successView">
+    <div class="success-icon">✅</div>
+    <h2>Registo confirmado!</h2>
+    <p>Os seus dados foram guardados com sucesso.</p>
+    <p>Será redirecionado agora para efetuar o pagamento via Revolut.</p>
+    <div class="countdown" id="countdown">A redirecionar em 3 segundos...</div>
+  </div>
+</div>
+<script>
+  const CONFIG = {
+    n8nWebhookUrl:  'https://n8n.srv1554945.hstgr.cloud/webhook/new-client',
+    revolutSetup:   'https://checkout.revolut.com/pay/322e6899-1ea8-4f87-94e8-2b79ba1c2bb2',
+    revolutMonthly: 'https://checkout.revolut.com/pay/98c1e756-2b88-428f-bb6e-4c1b6153c3bf'
+  };
+
+  function updateSummary() {
+    const plan = document.querySelector('input[name="plan"]:checked').value;
+    document.getElementById('summaryPlan').textContent = plan === 'setup' ? 'Setup + 1º Mês Grátis' : 'Renovação Mensal';
+    document.getElementById('summaryTotal').textContent = plan === 'setup' ? '€29,99' : '€12,99';
+  }
+
+  function generateLicenseKey() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const seg = () => Array.from({length:4}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+    return `RS-${seg()}-${seg()}-${seg()}-${seg()}`;
+  }
+
+  function validateForm() {
+    let valid = true;
+    ['clientName','clientEmail','clientPhone'].forEach(id => {
+      document.getElementById(id).classList.remove('error');
+    });
+    ['nameError','emailError','phoneError'].forEach(id => {
+      document.getElementById(id).classList.remove('visible');
+    });
+    if (!document.getElementById('clientName').value.trim()) {
+      document.getElementById('clientName').classList.add('error');
+      document.getElementById('nameError').classList.add('visible');
+      valid = false;
+    }
+    const email = document.getElementById('clientEmail').value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById('clientEmail').classList.add('error');
+      document.getElementById('emailError').classList.add('visible');
+      valid = false;
+    }
+    const phone = document.getElementById('clientPhone').value.trim();
+    if (!phone || phone.length < 8) {
+      document.getElementById('clientPhone').classList.add('error');
+      document.getElementById('phoneError').classList.add('visible');
+      valid = false;
+    }
+    return valid;
+  }
+
+  async function handleSubmit() {
+    if (!validateForm()) return;
+    const btn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'A processar...';
+    const plan = document.querySelector('input[name="plan"]:checked').value;
+    const clientName = document.getElementById('clientName').value.trim();
+    const clientEmail = document.getElementById('clientEmail').value.trim();
+    const clientPhone = document.getElementById('clientPhone').value.trim().replace(/\s/g,'');
+    const licenseKey = generateLicenseKey();
+    const payload = {
+      licenseKey, clientName, clientEmail, clientPhone, plan,
+      status: 'pending',
+      notes: plan === 'setup' ? 'setup pago €29,99 — 1º mês grátis' : 'renovação mensal €12,99',
+      submittedAt: new Date().toISOString()
+    };
+    try {
+      await fetch(CONFIG.n8nWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch(e) { console.warn('Webhook error:', e); }
+    document.getElementById('formView').style.display = 'none';
+    document.getElementById('successView').style.display = 'block';
+    let secs = 3;
+    const el = document.getElementById('countdown');
+    const iv = setInterval(() => {
+      secs--;
+      el.textContent = `A redirecionar em ${secs} segundo${secs !== 1 ? 's' : ''}...`;
+      if (secs <= 0) {
+        clearInterval(iv);
+        window.location.href = plan === 'setup' ? CONFIG.revolutSetup : CONFIG.revolutMonthly;
+      }
+    }, 1000);
+  }
+</script>
+</body>
+</html>
